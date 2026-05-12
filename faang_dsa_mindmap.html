@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAANG DSA Mind Map — SDE Interview Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --text: #e2e2f0;
+    --muted: #666680;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+
+    --c1: #7c3aed; --c2: #06b6d4; --c3: #10b981; --c4: #f59e0b;
+    --c5: #ef4444; --c6: #ec4899; --c7: #8b5cf6; --c8: #14b8a6;
+    --c9: #f97316; --c10: #84cc16; --c11: #a78bfa; --c12: #22d3ee;
+    --c13: #34d399; --c14: #fbbf24; --c15: #fb7185; --c16: #c084fc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    padding: 2rem 2rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, #0a0a0f 0%, #0f0f1e 100%);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -0.03em; }
+  .logo span { color: var(--accent); }
+  .badge { background: var(--accent); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 99px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .stats { display: flex; gap: 1.5rem; font-size: 0.78rem; color: var(--muted); }
+  .stats strong { color: var(--text); }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin: 0;
+  }
+
+  /* CATEGORY CARD */
+  .cat-card {
+    background: var(--surface);
+    padding: 0;
+    cursor: pointer;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card:hover { background: #16161f; }
+  .cat-header {
+    padding: 1.2rem 1.4rem 1rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .cat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; font-weight: 700;
+    color: var(--muted);
+    background: var(--border);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .cat-title { font-size: 1rem; font-weight: 800; line-height: 1.2; }
+  .cat-subtitle { font-size: 0.7rem; color: var(--muted); margin-top: 0.25rem; font-family: 'JetBrains Mono', monospace; }
+  .color-bar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  }
+
+  /* PROBLEM LIST */
+  .prob-list { padding: 0.6rem 0; }
+  .prob-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    padding: 0.45rem 1.4rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .prob-item:hover { background: rgba(255,255,255,0.04); }
+  .prob-item:hover .prob-arrow { opacity: 1; }
+  .prob-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; font-weight: 700;
+    min-width: 36px; color: var(--muted);
+  }
+  .prob-name { font-size: 0.78rem; flex: 1; }
+  .prob-arrow { opacity: 0; font-size: 0.7rem; color: var(--muted); transition: opacity 0.15s; }
+  .diff-badge {
+    font-size: 0.58rem; font-weight: 700; padding: 0.1rem 0.4rem;
+    border-radius: 3px; text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .diff-e { background: rgba(16,185,129,0.15); color: #10b981; }
+  .diff-m { background: rgba(245,158,11,0.15); color: #f59e0b; }
+  .diff-h { background: rgba(239,68,68,0.15); color: #ef4444; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(4px);
+    overflow-y: auto; padding: 2rem 1rem;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 860px; width: 100%;
+    overflow: hidden;
+    animation: modalIn 0.2s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .modal-head {
+    padding: 1.5rem 1.8rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .modal-title { font-size: 1.2rem; font-weight: 800; }
+  .modal-meta { font-size: 0.7rem; color: var(--muted); margin-top: 0.3rem; font-family: 'JetBrains Mono', monospace; }
+  .modal-close {
+    background: var(--border); border: none; color: var(--text);
+    width: 32px; height: 32px; border-radius: 6px; cursor: pointer;
+    font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .modal-close:hover { background: #2a2a3e; }
+
+  /* TABS */
+  .modal-tabs {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 0.7rem 1.2rem; background: none; border: none;
+    color: var(--muted); font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+  .modal-body { padding: 1.5rem 1.8rem; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* IDEA SECTION */
+  .idea-section { margin-bottom: 1.2rem; }
+  .idea-label {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.12em; color: var(--muted); margin-bottom: 0.4rem;
+  }
+  .idea-text { font-size: 0.85rem; line-height: 1.6; color: var(--text); }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.62rem;
+    padding: 0.2rem 0.55rem; border-radius: 4px;
+    background: var(--border); color: var(--muted);
+  }
+  .tag.accent { background: rgba(124,58,237,0.2); color: #a78bfa; }
+
+  /* CODE */
+  pre {
+    background: #090910;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.65;
+    white-space: pre;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute; top: 0.6rem; right: 0.6rem;
+    background: var(--border); border: none; color: var(--muted);
+    font-size: 0.62rem; padding: 0.25rem 0.6rem; border-radius: 4px;
+    cursor: pointer; font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: #fff; }
+  .pre-wrap { position: relative; }
+
+  /* Syntax colors */
+  .kw { color: #c084fc; }
+  .fn { color: #67e8f9; }
+  .cm { color: #4a4a6a; font-style: italic; }
+  .st { color: #86efac; }
+  .nm { color: #fb923c; }
+  .op { color: #94a3b8; }
+  .bi { color: #f472b6; }
+
+  /* COMPLEXITY */
+  .complex-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  .complex-box {
+    background: #090910; border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.8rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .complex-box label { font-size: 0.6rem; color: var(--muted); display: block; margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .complex-box span { font-size: 1rem; font-weight: 700; color: var(--accent2); }
+
+  /* NAV arrows */
+  .modal-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.8rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    background: var(--border); border: none; color: var(--text);
+    padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer;
+    font-family: 'Syne', sans-serif; font-size: 0.75rem; font-weight: 700;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* FOOTER */
+  footer {
+    text-align: center; padding: 2rem;
+    color: var(--muted); font-size: 0.72rem;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">FAANG <span>DSA</span> Mind Map</div>
+  </div>
+  <div class="stats">
+    <div><strong>16</strong> Patterns</div>
+    <div><strong>96</strong> Problems</div>
+    <div><strong>Python</strong> Solutions</div>
+  </div>
+  <span class="badge">SDE Prep</span>
+</header>
+
+<div class="grid" id="mainGrid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeIfOverlay(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-meta" id="mMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-tabs" id="mTabs"></div>
+    <div class="modal-body" id="mBody"></div>
+    <div class="modal-nav">
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">← Prev</button>
+      <span id="navInfo" style="font-size:0.72rem;color:var(--muted);font-family:'JetBrains Mono',monospace;"></span>
+      <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<footer>Click any problem to view full Python solution • Built for FAANG SDE Interview Prep</footer>
+
+<script>
+// ============================================================
+// DATA — 16 patterns × 6 problems each
+// ============================================================
+const PATTERNS = [
+{
+  id:1, name:"Sliding Window", color:"var(--c1)",
+  tags:["contiguous","substring","longest/shortest","at most k"],
+  problems:[
+    {
+      lc:3, name:"Longest Substring Without Repeating Characters", diff:"m",
+      idea:"Use a sliding window with a set/dict tracking characters. Expand right; when duplicate found, shrink from left until duplicate removed.",
+      tc:"O(n)", sc:"O(min(n,charset))",
+      pattern:"Variable-size window, shrink on violation",
+      code:`def lengthOfLongestSubstring(self, s: str) -> int:
+        l,r,n = 0,0,len(s)
+        mp = {}
+        longestString = 0
+        while r<n:
+            if s[r] in mp and mp[s[r]]>=l:
+                l=mp[s[r]]+1
+            mp[s[r]]=r
+            r+=1
+            longestString = max(longestString,r-l)
+        return longestString
+      `
+    },
+    {
+      lc:76, name:"Minimum Window Substring", diff:"h",
+      idea:"Expand right to meet requirement; shrink left to minimize. Track character counts via two dicts and a 'formed' counter.",
+      tc:"O(|s|+|t|)", sc:"O(|s|+|t|)",
+      pattern:"Two-pointer shrink when valid",
+      code:`from collections import Counter
+def minWindow(s: str, t: str) -> str:
+    need = Counter(t)
+    window = {}
+    formed, required = 0, len(need)
+    l = 0
+    ans = (float('inf'), 0, 0)
+    for r, ch in enumerate(s):
+        window[ch] = window.get(ch, 0) + 1
+        if ch in need and window[ch] == need[ch]:
+            formed += 1
+        while formed == required:
+            if r - l + 1 < ans[0]:
+                ans = (r - l + 1, l, r)
+            window[s[l]] -= 1
+            if s[l] in need and window[s[l]] < need[s[l]]:
+                formed -= 1
+            l += 1
+    return "" if ans[0] == float('inf') else s[ans[1]:ans[2]+1]`
+    },
+    {
+      lc:424, name:"Longest Repeating Character Replacement", diff:"m",
+      idea:"Slide window. Track max frequency char in window. If window_size - max_freq > k, shrink left.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"At-most-k replacement window",
+      code:`def characterReplacement(s: str, k: int) -> int:
+    count = {}
+    max_freq = 0
+    left = 0
+    best = 0
+    for right, ch in enumerate(s):
+        count[ch] = count.get(ch, 0) + 1
+        max_freq = max(max_freq, count[ch])
+        # window invalid: need more than k replacements
+        while (right - left + 1) - max_freq > k:
+            count[s[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best`
+    },
+    {
+      lc:567, name:"Permutation in String", diff:"m",
+      idea:"Fixed window of len(s1). Compare char frequency maps. Slide one step at a time.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Fixed-size window, frequency match",
+      code:`from collections import Counter
+def checkInclusion(s1: str, s2: str) -> bool:
+    if len(s1) > len(s2): return False
+    need = Counter(s1)
+    window = Counter(s2[:len(s1)])
+    if window == need: return True
+    for i in range(len(s1), len(s2)):
+        ch_in  = s2[i]
+        ch_out = s2[i - len(s1)]
+        window[ch_in] += 1
+        window[ch_out] -= 1
+        if window[ch_out] == 0:
+            del window[ch_out]
+        if window == need:
+            return True
+    return False`
+    },
+    {
+      lc:904, name:"Fruit Into Baskets", diff:"m",
+      idea:"At most 2 distinct fruit types in window. Expand right; when >2 distinct, shrink left.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"At-most-k distinct, variable window",
+      code:`from collections import defaultdict
+def totalFruit(fruits: list) -> int:
+    basket = defaultdict(int)
+    left = 0
+    best = 0
+    for right, f in enumerate(fruits):
+        basket[f] += 1
+        while len(basket) > 2:
+            basket[fruits[left]] -= 1
+            if basket[fruits[left]] == 0:
+                del basket[fruits[left]]
+            left += 1
+        best = max(best, right - left + 1)
+    return best`
+    },
+    {
+      lc:1004, name:"Max Consecutive Ones III", diff:"m",
+      idea:"Window can have at most k zeros. Count zeros; if count > k, shrink left.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"At-most-k zeros sliding window",
+      code:`def longestOnes(nums: list, k: int) -> int:
+    left = 0
+    zeros = 0
+    best = 0
+    for right, val in enumerate(nums):
+        if val == 0:
+            zeros += 1
+        while zeros > k:
+            if nums[left] == 0:
+                zeros -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best`
+    },
+  ]
+},
+{
+  id:2, name:"Two Pointers", color:"var(--c2)",
+  tags:["sorted array","pair sum","left-right","move inward"],
+  problems:[
+    {
+      lc:11, name:"Container With Most Water", diff:"m",
+      idea:"Left and right pointers. Move the shorter side inward (only shorter side can improve area).",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Greedy two-pointer, move smaller side",
+      code:`def maxArea(height: list) -> int:
+    left, right = 0, len(height) - 1
+    best = 0
+    while left < right:
+        h = min(height[left], height[right])
+        best = max(best, h * (right - left))
+        if height[left] < height[right]:
+            left += 1
+        else:
+            right -= 1
+    return best`
+    },
+    {
+      lc:15, name:"3Sum", diff:"m",
+      idea:"Sort array. Fix one element, then use two pointers for the remaining pair sum = -target. Skip duplicates carefully.",
+      tc:"O(n²)", sc:"O(1)",
+      pattern:"Sort + fix + two-pointer inner loop",
+      code:`def threeSum(nums: list) -> list:
+    nums.sort()
+    res = []
+    for i in range(len(nums) - 2):
+        if i > 0 and nums[i] == nums[i-1]:
+            continue
+        l, r = i + 1, len(nums) - 1
+        while l < r:
+            s = nums[i] + nums[l] + nums[r]
+            if s == 0:
+                res.append([nums[i], nums[l], nums[r]])
+                while l < r and nums[l] == nums[l+1]: l += 1
+                while l < r and nums[r] == nums[r-1]: r -= 1
+                l += 1; r -= 1
+            elif s < 0:
+                l += 1
+            else:
+                r -= 1
+    return res`
+    },
+    {
+      lc:42, name:"Trapping Rain Water", diff:"h",
+      idea:"Two pointer from both ends. Track leftMax and rightMax. Water at each cell = min(leftMax,rightMax) - height[i].",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Two-pointer track left/right max",
+      code:`def trap(height: list) -> int:
+    left, right = 0, len(height) - 1
+    left_max = right_max = 0
+    water = 0
+    while left < right:
+        if height[left] < height[right]:
+            if height[left] >= left_max:
+                left_max = height[left]
+            else:
+                water += left_max - height[left]
+            left += 1
+        else:
+            if height[right] >= right_max:
+                right_max = height[right]
+            else:
+                water += right_max - height[right]
+            right -= 1
+    return water`
+    },
+    {
+      lc:125, name:"Valid Palindrome", diff:"e",
+      idea:"Two pointers from both ends. Skip non-alphanumeric. Compare lowercased chars.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Two-pointer palindrome check",
+      code:`def isPalindrome(s: str) -> bool:
+    left, right = 0, len(s) - 1
+    while left < right:
+        while left < right and not s[left].isalnum():
+            left += 1
+        while left < right and not s[right].isalnum():
+            right -= 1
+        if s[left].lower() != s[right].lower():
+            return False
+        left += 1
+        right -= 1
+    return True`
+    },
+    {
+      lc:167, name:"Two Sum II - Input Array Is Sorted", diff:"m",
+      idea:"Sorted array → use two pointers. If sum too small, move left right; if too large, move right left.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Classic two-pointer on sorted array",
+      code:`def twoSum(numbers: list, target: int) -> list:
+    left, right = 0, len(numbers) - 1
+    while left < right:
+        s = numbers[left] + numbers[right]
+        if s == target:
+            return [left + 1, right + 1]  # 1-indexed
+        elif s < target:
+            left += 1
+        else:
+            right -= 1
+    return []`
+    },
+    {
+      lc:881, name:"Boats to Save People", diff:"m",
+      idea:"Sort people. Greedy: try to pair heaviest with lightest. If they fit, move both pointers; else only right.",
+      tc:"O(n log n)", sc:"O(1)",
+      pattern:"Greedy + two pointer after sort",
+      code:`def numRescueBoats(people: list, limit: int) -> int:
+    people.sort()
+    left, right = 0, len(people) - 1
+    boats = 0
+    while left <= right:
+        if people[left] + people[right] <= limit:
+            left += 1   # pair lightest with heaviest
+        right -= 1
+        boats += 1
+    return boats`
+    },
+  ]
+},
+{
+  id:3, name:"Binary Search", color:"var(--c3)",
+  tags:["sorted/monotonic","first/last occurrence","search space","O(log n)"],
+  problems:[
+    {
+      lc:704, name:"Binary Search", diff:"e",
+      idea:"Classic binary search. Compare mid with target; narrow half accordingly.",
+      tc:"O(log n)", sc:"O(1)",
+      pattern:"Template: lo=0, hi=n-1, while lo<=hi",
+      code:`def search(nums: list, target: int) -> int:
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1`
+    },
+    {
+      lc:33, name:"Search in Rotated Sorted Array", diff:"m",
+      idea:"One half is always sorted. Determine which half, check if target in that range, else go other half.",
+      tc:"O(log n)", sc:"O(1)",
+      pattern:"Binary search on rotated array",
+      code:`def search(nums: list, target: int) -> int:
+    lo, hi = 0, len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return mid
+        # left half is sorted
+        if nums[lo] <= nums[mid]:
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:  # right half is sorted
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1`
+    },
+    {
+      lc:34, name:"Find First and Last Position of Element", diff:"m",
+      idea:"Two binary searches: one for first occurrence (bias left), one for last (bias right).",
+      tc:"O(log n)", sc:"O(1)",
+      pattern:"Binary search first/last with bisect",
+      code:`import bisect
+def searchRange(nums: list, target: int) -> list:
+    left  = bisect.bisect_left(nums, target)
+    right = bisect.bisect_right(nums, target) - 1
+    if left < len(nums) and nums[left] == target:
+        return [left, right]
+    return [-1, -1]`
+    },
+    {
+      lc:153, name:"Find Minimum in Rotated Sorted Array", diff:"m",
+      idea:"If mid > right, minimum is in right half; else in left half (including mid).",
+      tc:"O(log n)", sc:"O(1)",
+      pattern:"BS on rotated array for minimum",
+      code:`def findMin(nums: list) -> int:
+    lo, hi = 0, len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] > nums[hi]:
+            lo = mid + 1   # rotation in right
+        else:
+            hi = mid        # min is mid or left
+    return nums[lo]`
+    },
+    {
+      lc:875, name:"Koko Eating Bananas", diff:"m",
+      idea:"Binary search on speed k (1..max_pile). Check if total hours with speed k ≤ h. Find minimum k.",
+      tc:"O(n log max_pile)", sc:"O(1)",
+      pattern:"Binary search on answer space",
+      code:`import math
+def minEatingSpeed(piles: list, h: int) -> int:
+    lo, hi = 1, max(piles)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        hours = sum(math.ceil(p / mid) for p in piles)
+        if hours <= h:
+            hi = mid       # might do better
+        else:
+            lo = mid + 1
+    return lo`
+    },
+    {
+      lc:1011, name:"Capacity To Ship Packages Within D Days", diff:"m",
+      idea:"Binary search on capacity. Min capacity = max weight, max = sum. Check if we can ship in ≤ D days.",
+      tc:"O(n log(sum-max))", sc:"O(1)",
+      pattern:"Binary search on answer space",
+      code:`def shipWithinDays(weights: list, days: int) -> int:
+    def can_ship(cap):
+        day_count, load = 1, 0
+        for w in weights:
+            if load + w > cap:
+                day_count += 1
+                load = 0
+            load += w
+        return day_count <= days
+
+    lo, hi = max(weights), sum(weights)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if can_ship(mid):
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo`
+    },
+  ]
+},
+{
+  id:4, name:"Hashing + Prefix Sum", color:"var(--c4)",
+  tags:["frequency map","fast lookup","running sum","subarray count"],
+  problems:[
+    {
+      lc:1, name:"Two Sum", diff:"e",
+      idea:"HashMap: for each num, check if (target - num) already seen. Store index.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Complement lookup in hashmap",
+      code:`def twoSum(nums: list, target: int) -> list:
+    seen = {}  # val -> index
+    for i, num in enumerate(nums):
+        comp = target - num
+        if comp in seen:
+            return [seen[comp], i]
+        seen[num] = i
+    return []`
+    },
+    {
+      lc:49, name:"Group Anagrams", diff:"m",
+      idea:"Use sorted word as key (or tuple of char counts). Group words with same key.",
+      tc:"O(n·k log k)", sc:"O(n·k)",
+      pattern:"Hashing with canonical key",
+      code:`from collections import defaultdict
+def groupAnagrams(strs: list) -> list:
+    groups = defaultdict(list)
+    for word in strs:
+        key = tuple(sorted(word))
+        groups[key].append(word)
+    return list(groups.values())`
+    },
+    {
+      lc:128, name:"Longest Consecutive Sequence", diff:"m",
+      idea:"Store all nums in a set. For each num that is a sequence start (num-1 not in set), expand forward counting.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Hash set + start-of-sequence check",
+      code:`def longestConsecutive(nums: list) -> int:
+    num_set = set(nums)
+    best = 0
+    for num in num_set:
+        if num - 1 not in num_set:   # start of sequence
+            cur = num
+            length = 1
+            while cur + 1 in num_set:
+                cur += 1
+                length += 1
+            best = max(best, length)
+    return best`
+    },
+    {
+      lc:560, name:"Subarray Sum Equals K", diff:"m",
+      idea:"Prefix sum + hashmap. count[prefix_sum] tracks how many times that sum appeared. Answer increments by count[curr_sum - k].",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Prefix sum + complement in hashmap",
+      code:`from collections import defaultdict
+def subarraySum(nums: list, k: int) -> int:
+    count = defaultdict(int)
+    count[0] = 1
+    curr = 0
+    ans = 0
+    for num in nums:
+        curr += num
+        ans += count[curr - k]
+        count[curr] += 1
+    return ans`
+    },
+    {
+      lc:525, name:"Contiguous Array", diff:"m",
+      idea:"Replace 0s with -1. Find longest subarray with sum = 0 using prefix sum + first-seen index map.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Transform + prefix sum for equal 0s and 1s",
+      code:`def findMaxLength(nums: list) -> int:
+    first_seen = {0: -1}
+    prefix = 0
+    best = 0
+    for i, val in enumerate(nums):
+        prefix += 1 if val == 1 else -1
+        if prefix in first_seen:
+            best = max(best, i - first_seen[prefix])
+        else:
+            first_seen[prefix] = i
+    return best`
+    },
+    {
+      lc:974, name:"Subarray Sums Divisible by K", diff:"m",
+      idea:"Prefix sum mod K. Two prefix sums with same mod → subarray divisible by K. Count pairs.",
+      tc:"O(n)", sc:"O(k)",
+      pattern:"Prefix sum modular arithmetic",
+      code:`from collections import defaultdict
+def subarraysDivByK(nums: list, k: int) -> int:
+    count = defaultdict(int)
+    count[0] = 1
+    prefix = 0
+    ans = 0
+    for num in nums:
+        prefix = (prefix + num) % k
+        ans += count[prefix]
+        count[prefix] += 1
+    return ans`
+    },
+  ]
+},
+{
+  id:5, name:"Monotonic Stack", color:"var(--c5)",
+  tags:["next greater","previous smaller","span","maintain order"],
+  problems:[
+    {
+      lc:496, name:"Next Greater Element I", diff:"e",
+      idea:"Process nums2 with a monotonic decreasing stack. When popping, record next greater. Map results.",
+      tc:"O(n+m)", sc:"O(n)",
+      pattern:"Monotonic decreasing stack, pop on greater",
+      code:`def nextGreaterElement(nums1: list, nums2: list) -> list:
+    next_greater = {}
+    stack = []   # decreasing
+    for num in nums2:
+        while stack and stack[-1] < num:
+            next_greater[stack.pop()] = num
+        stack.append(num)
+    return [next_greater.get(n, -1) for n in nums1]`
+    },
+    {
+      lc:739, name:"Daily Temperatures", diff:"m",
+      idea:"Monotonic decreasing stack of indices. When current temp > stack top, pop and record distance.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Stack of indices, pop when warmer found",
+      code:`def dailyTemperatures(temps: list) -> list:
+    n = len(temps)
+    ans = [0] * n
+    stack = []   # indices, decreasing temps
+    for i, t in enumerate(temps):
+        while stack and temps[stack[-1]] < t:
+            j = stack.pop()
+            ans[j] = i - j
+        stack.append(i)
+    return ans`
+    },
+    {
+      lc:84, name:"Largest Rectangle in Histogram", diff:"h",
+      idea:"Monotonic increasing stack. On pop, compute area with popped bar as height; width = current index - stack top - 1.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Increasing stack, compute area on pop",
+      code:`def largestRectangleArea(heights: list) -> int:
+    stack = []   # indices, increasing heights
+    heights = heights + [0]  # sentinel
+    max_area = 0
+    for i, h in enumerate(heights):
+        start = i
+        while stack and heights[stack[-1]] >= h:
+            j = stack.pop()
+            width = i - (stack[-1] if stack else -1) - 1
+            max_area = max(max_area, heights[j] * width)
+            start = j
+        stack.append(i)
+    return max_area`
+    },
+    {
+      lc:503, name:"Next Greater Element II", diff:"m",
+      idea:"Circular array: traverse 2×n using modulo. Same monotonic stack approach.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Circular with modulo + mono stack",
+      code:`def nextGreaterElements(nums: list) -> list:
+    n = len(nums)
+    ans = [-1] * n
+    stack = []  # indices
+    for i in range(2 * n):
+        idx = i % n
+        while stack and nums[stack[-1]] < nums[idx]:
+            ans[stack.pop()] = nums[idx]
+        if i < n:
+            stack.append(idx)
+    return ans`
+    },
+    {
+      lc:901, name:"Online Stock Span", diff:"m",
+      idea:"Stack stores (price, span). When new price ≥ stack top, accumulate its span (days with smaller prices).",
+      tc:"O(1) amortized", sc:"O(n)",
+      pattern:"Stack accumulating spans",
+      code:`class StockSpanner:
+    def __init__(self):
+        self.stack = []  # (price, span)
+
+    def next(self, price: int) -> int:
+        span = 1
+        while self.stack and self.stack[-1][0] <= price:
+            span += self.stack.pop()[1]
+        self.stack.append((price, span))
+        return span`
+    },
+    {
+      lc:907, name:"Sum of Subarray Minimums", diff:"m",
+      idea:"For each element, find how many subarrays it is the minimum of using prev/next smaller arrays via mono stack.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Contribution technique + mono stack",
+      code:`def sumSubarrayMins(arr: list) -> int:
+    MOD = 10**9 + 7
+    n = len(arr)
+    # prev_less[i]: distance to previous less or equal element
+    # next_less[i]: distance to next strictly less element
+    left = [0] * n   # number of subarrays where arr[i] is min, going left
+    right = [0] * n
+    stack = []
+    for i in range(n):
+        while stack and arr[stack[-1]] >= arr[i]:
+            stack.pop()
+        left[i] = i - stack[-1] if stack else i + 1
+        stack.append(i)
+    stack = []
+    for i in range(n - 1, -1, -1):
+        while stack and arr[stack[-1]] > arr[i]:
+            stack.pop()
+        right[i] = stack[-1] - i if stack else n - i
+        stack.append(i)
+    return sum(arr[i] * left[i] * right[i] for i in range(n)) % MOD`
+    },
+  ]
+},
+{
+  id:6, name:"Heap / Top K", color:"var(--c6)",
+  tags:["top k","priority queue","kth smallest/largest","stream"],
+  problems:[
+    {
+      lc:215, name:"Kth Largest Element in an Array", diff:"m",
+      idea:"Min-heap of size k. Push each element; if heap size > k, pop. Result is heap[0].",
+      tc:"O(n log k)", sc:"O(k)",
+      pattern:"Min-heap of size k",
+      code:`import heapq
+def findKthLargest(nums: list, k: int) -> int:
+    heap = []
+    for num in nums:
+        heapq.heappush(heap, num)
+        if len(heap) > k:
+            heapq.heappop(heap)
+    return heap[0]`
+    },
+    {
+      lc:347, name:"Top K Frequent Elements", diff:"m",
+      idea:"Count frequencies. Use min-heap of size k on (freq, num). Or bucket sort by frequency.",
+      tc:"O(n log k)", sc:"O(n)",
+      pattern:"Frequency count + heap",
+      code:`import heapq
+from collections import Counter
+def topKFrequent(nums: list, k: int) -> list:
+    freq = Counter(nums)
+    # bucket sort approach O(n)
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for num, cnt in freq.items():
+        buckets[cnt].append(num)
+    res = []
+    for i in range(len(buckets) - 1, 0, -1):
+        for num in buckets[i]:
+            res.append(num)
+            if len(res) == k:
+                return res
+    return res`
+    },
+    {
+      lc:295, name:"Find Median from Data Stream", diff:"h",
+      idea:"Two heaps: max-heap for lower half, min-heap for upper half. Balance sizes. Median is top(s).",
+      tc:"O(log n) add, O(1) find", sc:"O(n)",
+      pattern:"Two heaps balancing act",
+      code:`import heapq
+class MedianFinder:
+    def __init__(self):
+        self.lo = []   # max-heap (negate values)
+        self.hi = []   # min-heap
+
+    def addNum(self, num: int) -> None:
+        heapq.heappush(self.lo, -num)
+        # ensure lo's max <= hi's min
+        heapq.heappush(self.hi, -heapq.heappop(self.lo))
+        # balance sizes: lo can have one more
+        if len(self.hi) > len(self.lo):
+            heapq.heappush(self.lo, -heapq.heappop(self.hi))
+
+    def findMedian(self) -> float:
+        if len(self.lo) > len(self.hi):
+            return -self.lo[0]
+        return (-self.lo[0] + self.hi[0]) / 2`
+    },
+    {
+      lc:378, name:"Kth Smallest Element in a Sorted Matrix", diff:"m",
+      idea:"Min-heap: start with first column. Pop k-1 times, each time push next in same row.",
+      tc:"O(k log n)", sc:"O(n)",
+      pattern:"Heap-based k-way merge",
+      code:`import heapq
+def kthSmallest(matrix: list, k: int) -> int:
+    n = len(matrix)
+    heap = [(matrix[i][0], i, 0) for i in range(n)]
+    heapq.heapify(heap)
+    val = 0
+    for _ in range(k):
+        val, r, c = heapq.heappop(heap)
+        if c + 1 < n:
+            heapq.heappush(heap, (matrix[r][c+1], r, c+1))
+    return val`
+    },
+    {
+      lc:621, name:"Task Scheduler", diff:"m",
+      idea:"Most frequent task determines idle time. Arrange: (max_freq-1) * (n+1) + count_of_max_freq tasks.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Greedy frequency-based scheduling",
+      code:`from collections import Counter
+def leastInterval(tasks: list, n: int) -> int:
+    freq = Counter(tasks)
+    max_freq = max(freq.values())
+    count_max = sum(1 for v in freq.values() if v == max_freq)
+    # minimum slots = (max_freq-1)*(n+1) + count_max
+    # but must fit all tasks
+    return max(len(tasks), (max_freq - 1) * (n + 1) + count_max)`
+    },
+    {
+      lc:703, name:"Kth Largest Element in a Stream", diff:"e",
+      idea:"Maintain a min-heap of size k. kth largest is always heap[0].",
+      tc:"O(log k) per add", sc:"O(k)",
+      pattern:"Min-heap of size k for stream",
+      code:`import heapq
+class KthLargest:
+    def __init__(self, k: int, nums: list):
+        self.k = k
+        self.heap = []
+        for n in nums:
+            self.add(n)
+
+    def add(self, val: int) -> int:
+        heapq.heappush(self.heap, val)
+        if len(self.heap) > self.k:
+            heapq.heappop(self.heap)
+        return self.heap[0]`
+    },
+  ]
+},
+{
+  id:7, name:"Intervals", color:"var(--c7)",
+  tags:["merge overlapping","insert interval","meeting time","sort by start"],
+  problems:[
+    {
+      lc:56, name:"Merge Intervals", diff:"m",
+      idea:"Sort by start. Merge current with last if they overlap (curr.start <= last.end).",
+      tc:"O(n log n)", sc:"O(n)",
+      pattern:"Sort + greedy merge",
+      code:`def merge(intervals: list) -> list:
+    intervals.sort(key=lambda x: x[0])
+    merged = [intervals[0]]
+    for start, end in intervals[1:]:
+        if start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged`
+    },
+    {
+      lc:57, name:"Insert Interval", diff:"m",
+      idea:"Add all intervals before new one, merge overlapping ones, then add rest.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"3-phase interval insertion",
+      code:`def insert(intervals: list, newInterval: list) -> list:
+    res = []
+    i = 0
+    n = len(intervals)
+    # Phase 1: add all before new interval
+    while i < n and intervals[i][1] < newInterval[0]:
+        res.append(intervals[i])
+        i += 1
+    # Phase 2: merge overlapping
+    while i < n and intervals[i][0] <= newInterval[1]:
+        newInterval[0] = min(newInterval[0], intervals[i][0])
+        newInterval[1] = max(newInterval[1], intervals[i][1])
+        i += 1
+    res.append(newInterval)
+    # Phase 3: add remaining
+    res.extend(intervals[i:])
+    return res`
+    },
+    {
+      lc:435, name:"Non-overlapping Intervals", diff:"m",
+      idea:"Greedy: sort by end time. Keep interval with earliest end; remove others overlapping it.",
+      tc:"O(n log n)", sc:"O(1)",
+      pattern:"Greedy sort by end, keep earliest end",
+      code:`def eraseOverlapIntervals(intervals: list) -> int:
+    if not intervals: return 0
+    intervals.sort(key=lambda x: x[1])  # sort by end
+    removed = 0
+    prev_end = intervals[0][1]
+    for i in range(1, len(intervals)):
+        if intervals[i][0] < prev_end:
+            removed += 1  # remove current (it overlaps)
+        else:
+            prev_end = intervals[i][1]
+    return removed`
+    },
+    {
+      lc:452, name:"Minimum Number of Arrows to Burst Balloons", diff:"m",
+      idea:"Sort by end. Greedy: one arrow at each balloon's end. Skip balloons already hit.",
+      tc:"O(n log n)", sc:"O(1)",
+      pattern:"Greedy sort by end, count shots",
+      code:`def findMinArrowShots(points: list) -> int:
+    points.sort(key=lambda x: x[1])
+    arrows = 1
+    arrow_pos = points[0][1]
+    for start, end in points[1:]:
+        if start > arrow_pos:   # not hit by current arrow
+            arrows += 1
+            arrow_pos = end
+    return arrows`
+    },
+    {
+      lc:986, name:"Interval List Intersections", diff:"m",
+      idea:"Two pointers on both lists. Intersection = [max(starts), min(ends)] if valid. Advance pointer with smaller end.",
+      tc:"O(m+n)", sc:"O(1)",
+      pattern:"Two pointer on sorted interval lists",
+      code:`def intervalIntersection(A: list, B: list) -> list:
+    i = j = 0
+    res = []
+    while i < len(A) and j < len(B):
+        lo = max(A[i][0], B[j][0])
+        hi = min(A[i][1], B[j][1])
+        if lo <= hi:
+            res.append([lo, hi])
+        if A[i][1] < B[j][1]:
+            i += 1
+        else:
+            j += 1
+    return res`
+    },
+    {
+      lc:1288, name:"Remove Covered Intervals", diff:"m",
+      idea:"Sort by start asc, then end desc. Greedily track max end seen; if current end <= max_end, it's covered.",
+      tc:"O(n log n)", sc:"O(1)",
+      pattern:"Sort + greedy coverage check",
+      code:`def removeCoveredIntervals(intervals: list) -> int:
+    # sort by start asc, end desc (so nested intervals come first)
+    intervals.sort(key=lambda x: (x[0], -x[1]))
+    max_end = 0
+    count = 0
+    for _, end in intervals:
+        if end > max_end:
+            count += 1
+            max_end = end
+        # else: covered by previous
+    return count`
+    },
+  ]
+},
+{
+  id:8, name:"BFS", color:"var(--c8)",
+  tags:["shortest path","level order","queue","neighbors"],
+  problems:[
+    {
+      lc:102, name:"Binary Tree Level Order Traversal", diff:"m",
+      idea:"BFS with queue. Process level by level using the queue size at start of each level.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Level-by-level BFS with size snapshot",
+      code:`from collections import deque
+def levelOrder(root) -> list:
+    if not root: return []
+    res = []
+    queue = deque([root])
+    while queue:
+        level = []
+        for _ in range(len(queue)):   # snapshot current level size
+            node = queue.popleft()
+            level.append(node.val)
+            if node.left:  queue.append(node.left)
+            if node.right: queue.append(node.right)
+        res.append(level)
+    return res`
+    },
+    {
+      lc:127, name:"Word Ladder", diff:"h",
+      idea:"BFS from beginWord. At each step, try all 1-char mutations. If mutation in wordSet, add to queue and remove from set.",
+      tc:"O(n·m²)", sc:"O(n·m)",
+      pattern:"BFS on implicit word graph",
+      code:`from collections import deque
+def ladderLength(beginWord: str, endWord: str, wordList: list) -> int:
+    word_set = set(wordList)
+    if endWord not in word_set: return 0
+    queue = deque([(beginWord, 1)])
+    visited = {beginWord}
+    while queue:
+        word, steps = queue.popleft()
+        for i in range(len(word)):
+            for c in 'abcdefghijklmnopqrstuvwxyz':
+                nw = word[:i] + c + word[i+1:]
+                if nw == endWord: return steps + 1
+                if nw in word_set and nw not in visited:
+                    visited.add(nw)
+                    queue.append((nw, steps + 1))
+    return 0`
+    },
+    {
+      lc:199, name:"Binary Tree Right Side View", diff:"m",
+      idea:"BFS level order. Last node in each level is visible from right side.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Level BFS, capture last node",
+      code:`from collections import deque
+def rightSideView(root) -> list:
+    if not root: return []
+    res = []
+    queue = deque([root])
+    while queue:
+        for i in range(len(queue)):
+            node = queue.popleft()
+            if i == len(queue):   # last node in level
+                res.append(node.val)
+            if node.left:  queue.append(node.left)
+            if node.right: queue.append(node.right)
+            if i == 0 and not queue:  # simpler: capture last seen
+                pass
+        # Re-do cleanly:
+    # Clean version:
+    res = []
+    queue = deque([root])
+    while queue:
+        size = len(queue)
+        for i in range(size):
+            node = queue.popleft()
+            if i == size - 1:
+                res.append(node.val)
+            if node.left:  queue.append(node.left)
+            if node.right: queue.append(node.right)
+    return res`
+    },
+    {
+      lc:994, name:"Rotting Oranges", diff:"m",
+      idea:"Multi-source BFS from all rotten oranges simultaneously. Track minutes (levels). Check if fresh remain.",
+      tc:"O(m·n)", sc:"O(m·n)",
+      pattern:"Multi-source BFS",
+      code:`from collections import deque
+def orangesRotting(grid: list) -> int:
+    rows, cols = len(grid), len(grid[0])
+    queue = deque()
+    fresh = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] == 2:
+                queue.append((r, c, 0))
+            elif grid[r][c] == 1:
+                fresh += 1
+    minutes = 0
+    dirs = [(0,1),(0,-1),(1,0),(-1,0)]
+    while queue:
+        r, c, t = queue.popleft()
+        for dr, dc in dirs:
+            nr, nc = r+dr, c+dc
+            if 0<=nr<rows and 0<=nc<cols and grid[nr][nc]==1:
+                grid[nr][nc] = 2
+                fresh -= 1
+                minutes = t + 1
+                queue.append((nr, nc, t+1))
+    return minutes if fresh == 0 else -1`
+    },
+    {
+      lc:1091, name:"Shortest Path in Binary Matrix", diff:"m",
+      idea:"BFS from (0,0) to (n-1,n-1). 8-directional movement. Level = path length.",
+      tc:"O(n²)", sc:"O(n²)",
+      pattern:"BFS on grid, 8-directional",
+      code:`from collections import deque
+def shortestPathBinaryMatrix(grid: list) -> int:
+    n = len(grid)
+    if grid[0][0] or grid[n-1][n-1]: return -1
+    queue = deque([(0, 0, 1)])
+    grid[0][0] = 1  # mark visited
+    dirs = [(-1,-1),(-1,0),(-1,1),(0,-1),(0,1),(1,-1),(1,0),(1,1)]
+    while queue:
+        r, c, dist = queue.popleft()
+        if r == n-1 and c == n-1: return dist
+        for dr, dc in dirs:
+            nr, nc = r+dr, c+dc
+            if 0<=nr<n and 0<=nc<n and grid[nr][nc]==0:
+                grid[nr][nc] = 1
+                queue.append((nr, nc, dist+1))
+    return -1`
+    },
+    {
+      lc:752, name:"Open the Lock", diff:"m",
+      idea:"BFS from '0000'. 8 possible moves (each wheel ±1). Skip deadends. Find min steps to target.",
+      tc:"O(10^4)", sc:"O(10^4)",
+      pattern:"BFS on state space",
+      code:`from collections import deque
+def openLock(deadends: list, target: str) -> int:
+    dead = set(deadends)
+    if '0000' in dead: return -1
+    if target == '0000': return 0
+    queue = deque([('0000', 0)])
+    visited = {'0000'}
+    while queue:
+        state, steps = queue.popleft()
+        for i in range(4):
+            for delta in [1, -1]:
+                new_digit = (int(state[i]) + delta) % 10
+                nstate = state[:i] + str(new_digit) + state[i+1:]
+                if nstate == target: return steps + 1
+                if nstate not in visited and nstate not in dead:
+                    visited.add(nstate)
+                    queue.append((nstate, steps + 1))
+    return -1`
+    },
+  ]
+},
+{
+  id:9, name:"DFS / Backtracking", color:"var(--c9)",
+  tags:["all combinations","choices","recursion","undo move"],
+  problems:[
+    {
+      lc:39, name:"Combination Sum", diff:"m",
+      idea:"DFS with start index and remaining target. Reuse same element allowed. Prune if remaining < 0.",
+      tc:"O(n^(t/min))", sc:"O(t/min)",
+      pattern:"Backtrack with reuse, start index",
+      code:`def combinationSum(candidates: list, target: int) -> list:
+    res = []
+    def dfs(start, path, remaining):
+        if remaining == 0:
+            res.append(list(path))
+            return
+        for i in range(start, len(candidates)):
+            c = candidates[i]
+            if c > remaining: break
+            path.append(c)
+            dfs(i, path, remaining - c)  # reuse allowed
+            path.pop()
+    candidates.sort()
+    dfs(0, [], target)
+    return res`
+    },
+    {
+      lc:40, name:"Combination Sum II", diff:"m",
+      idea:"Sort first. Each element used once. Skip duplicates at same recursion level.",
+      tc:"O(2^n)", sc:"O(n)",
+      pattern:"Backtrack no-reuse + skip duplicates",
+      code:`def combinationSum2(candidates: list, target: int) -> list:
+    candidates.sort()
+    res = []
+    def dfs(start, path, remaining):
+        if remaining == 0:
+            res.append(list(path))
+            return
+        for i in range(start, len(candidates)):
+            if i > start and candidates[i] == candidates[i-1]:
+                continue  # skip duplicate at same level
+            if candidates[i] > remaining: break
+            path.append(candidates[i])
+            dfs(i + 1, path, remaining - candidates[i])
+            path.pop()
+    dfs(0, [], target)
+    return res`
+    },
+    {
+      lc:46, name:"Permutations", diff:"m",
+      idea:"Backtrack: at each step, choose an unused number. Track used set. Base case: path length == n.",
+      tc:"O(n!)", sc:"O(n)",
+      pattern:"Classic permutation backtracking",
+      code:`def permute(nums: list) -> list:
+    res = []
+    def dfs(path, remaining):
+        if not remaining:
+            res.append(list(path))
+            return
+        for i, num in enumerate(remaining):
+            path.append(num)
+            dfs(path, remaining[:i] + remaining[i+1:])
+            path.pop()
+    dfs([], nums)
+    return res`
+    },
+    {
+      lc:78, name:"Subsets", diff:"m",
+      idea:"For each element: include or exclude. DFS tree. Or iteratively: for each new num, add to all existing subsets.",
+      tc:"O(n·2^n)", sc:"O(n·2^n)",
+      pattern:"Include/exclude DFS",
+      code:`def subsets(nums: list) -> list:
+    res = []
+    def dfs(start, path):
+        res.append(list(path))
+        for i in range(start, len(nums)):
+            path.append(nums[i])
+            dfs(i + 1, path)
+            path.pop()
+    dfs(0, [])
+    return res`
+    },
+    {
+      lc:79, name:"Word Search", diff:"m",
+      idea:"DFS/backtracking on grid. Mark cell visited, explore 4 neighbors. Unmark on backtrack.",
+      tc:"O(m·n·4^L)", sc:"O(L)",
+      pattern:"Grid DFS with in-place marking",
+      code:`def exist(board: list, word: str) -> bool:
+    rows, cols = len(board), len(board[0])
+    def dfs(r, c, idx):
+        if idx == len(word): return True
+        if not (0<=r<rows and 0<=c<cols): return False
+        if board[r][c] != word[idx]: return False
+        temp, board[r][c] = board[r][c], '#'  # mark
+        found = (dfs(r+1,c,idx+1) or dfs(r-1,c,idx+1) or
+                 dfs(r,c+1,idx+1) or dfs(r,c-1,idx+1))
+        board[r][c] = temp  # unmark
+        return found
+    for r in range(rows):
+        for c in range(cols):
+            if dfs(r, c, 0): return True
+    return False`
+    },
+    {
+      lc:131, name:"Palindrome Partitioning", diff:"m",
+      idea:"Backtrack: at each position, try all substrings from current pos. If palindrome, recurse.",
+      tc:"O(n·2^n)", sc:"O(n)",
+      pattern:"DFS + palindrome check + memoization",
+      code:`def partition(s: str) -> list:
+    res = []
+    def is_pal(t): return t == t[::-1]
+    def dfs(start, path):
+        if start == len(s):
+            res.append(list(path))
+            return
+        for end in range(start + 1, len(s) + 1):
+            sub = s[start:end]
+            if is_pal(sub):
+                path.append(sub)
+                dfs(end, path)
+                path.pop()
+    dfs(0, [])
+    return res`
+    },
+  ]
+},
+{
+  id:10, name:"Trees", color:"var(--c10)",
+  tags:["subtree","depth","LCA","recursive structure"],
+  problems:[
+    {
+      lc:104, name:"Maximum Depth of Binary Tree", diff:"e",
+      idea:"Recursively: depth = 1 + max(left_depth, right_depth). Base: null node returns 0.",
+      tc:"O(n)", sc:"O(h)",
+      pattern:"Post-order recursion",
+      code:`def maxDepth(root) -> int:
+    if not root: return 0
+    return 1 + max(maxDepth(root.left), maxDepth(root.right))`
+    },
+    {
+      lc:98, name:"Validate Binary Search Tree", diff:"m",
+      idea:"Pass (min_val, max_val) bounds in recursion. Each node must be strictly within bounds.",
+      tc:"O(n)", sc:"O(h)",
+      pattern:"In-order or bounded recursion",
+      code:`def isValidBST(root) -> bool:
+    def validate(node, lo, hi):
+        if not node: return True
+        if not (lo < node.val < hi): return False
+        return (validate(node.left, lo, node.val) and
+                validate(node.right, node.val, hi))
+    return validate(root, float('-inf'), float('inf'))`
+    },
+    {
+      lc:124, name:"Binary Tree Maximum Path Sum", diff:"h",
+      idea:"At each node, compute max gain going left/right (ignore negative). Update global max. Return single-arm gain.",
+      tc:"O(n)", sc:"O(h)",
+      pattern:"Post-order, track global max",
+      code:`def maxPathSum(root) -> int:
+    res = [float('-inf')]
+    def dfs(node):
+        if not node: return 0
+        left  = max(dfs(node.left), 0)
+        right = max(dfs(node.right), 0)
+        res[0] = max(res[0], node.val + left + right)  # through node
+        return node.val + max(left, right)              # single arm
+    dfs(root)
+    return res[0]`
+    },
+    {
+      lc:230, name:"Kth Smallest Element in a BST", diff:"m",
+      idea:"In-order traversal of BST gives sorted order. Return kth element.",
+      tc:"O(H+k)", sc:"O(H)",
+      pattern:"In-order iterative/recursive",
+      code:`def kthSmallest(root, k: int) -> int:
+    stack = []
+    node = root
+    count = 0
+    while stack or node:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        count += 1
+        if count == k:
+            return node.val
+        node = node.right`
+    },
+    {
+      lc:236, name:"Lowest Common Ancestor of a Binary Tree", diff:"m",
+      idea:"Post-order: if current node is p or q, return it. LCA is node where both left and right return non-null.",
+      tc:"O(n)", sc:"O(h)",
+      pattern:"Post-order LCA recursion",
+      code:`def lowestCommonAncestor(root, p, q):
+    if not root or root == p or root == q:
+        return root
+    left  = lowestCommonAncestor(root.left, p, q)
+    right = lowestCommonAncestor(root.right, p, q)
+    if left and right:
+        return root   # p and q are in different subtrees
+    return left or right`
+    },
+    {
+      lc:543, name:"Diameter of Binary Tree", diff:"e",
+      idea:"At each node, diameter through it = left_depth + right_depth. Track global max.",
+      tc:"O(n)", sc:"O(h)",
+      pattern:"Post-order, max path via node",
+      code:`def diameterOfBinaryTree(root) -> int:
+    res = [0]
+    def depth(node):
+        if not node: return 0
+        L = depth(node.left)
+        R = depth(node.right)
+        res[0] = max(res[0], L + R)
+        return 1 + max(L, R)
+    depth(root)
+    return res[0]`
+    },
+  ]
+},
+{
+  id:11, name:"Linked List", color:"var(--c11)",
+  tags:["two pointers","reverse","merge","node manipulation"],
+  problems:[
+    {
+      lc:206, name:"Reverse Linked List", diff:"e",
+      idea:"Iterative: prev=None, curr=head. At each step: save next, point curr.next = prev, advance both.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Three-pointer reversal",
+      code:`def reverseList(head):
+    prev = None
+    curr = head
+    while curr:
+        nxt = curr.next
+        curr.next = prev
+        prev = curr
+        curr = nxt
+    return prev`
+    },
+    {
+      lc:21, name:"Merge Two Sorted Lists", diff:"e",
+      idea:"Use a dummy node. Compare both list heads, append smaller, advance that pointer.",
+      tc:"O(m+n)", sc:"O(1)",
+      pattern:"Dummy head + compare and advance",
+      code:`def mergeTwoLists(l1, l2):
+    dummy = ListNode(0)
+    curr = dummy
+    while l1 and l2:
+        if l1.val <= l2.val:
+            curr.next = l1; l1 = l1.next
+        else:
+            curr.next = l2; l2 = l2.next
+        curr = curr.next
+    curr.next = l1 or l2
+    return dummy.next`
+    },
+    {
+      lc:23, name:"Merge K Sorted Lists", diff:"h",
+      idea:"Use a min-heap with (val, idx, node). Pop min, push its next. Repeat until heap empty.",
+      tc:"O(n log k)", sc:"O(k)",
+      pattern:"Heap-based k-way merge",
+      code:`import heapq
+def mergeKLists(lists: list):
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+    dummy = ListNode(0)
+    curr = dummy
+    while heap:
+        val, i, node = heapq.heappop(heap)
+        curr.next = node
+        curr = curr.next
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next`
+    },
+    {
+      lc:19, name:"Remove Nth Node From End of List", diff:"m",
+      idea:"Two pointers: fast ahead by n+1 steps. Move both until fast is None. Slow.next = slow.next.next.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Two-pointer gap of n",
+      code:`def removeNthFromEnd(head, n: int):
+    dummy = ListNode(0, head)
+    fast = slow = dummy
+    for _ in range(n + 1):
+        fast = fast.next
+    while fast:
+        fast = fast.next
+        slow = slow.next
+    slow.next = slow.next.next
+    return dummy.next`
+    },
+    {
+      lc:141, name:"Linked List Cycle", diff:"e",
+      idea:"Floyd's cycle detection: slow moves 1 step, fast moves 2. If they meet, cycle exists.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Floyd's slow/fast pointers",
+      code:`def hasCycle(head) -> bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False`
+    },
+    {
+      lc:143, name:"Reorder List", diff:"m",
+      idea:"1) Find mid. 2) Reverse second half. 3) Interleave two halves.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Find mid + reverse + merge",
+      code:`def reorderList(head) -> None:
+    # 1. Find middle
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+    # 2. Reverse second half
+    prev, curr = None, slow.next
+    slow.next = None
+    while curr:
+        nxt = curr.next; curr.next = prev
+        prev = curr; curr = nxt
+    # 3. Interleave
+    first, second = head, prev
+    while second:
+        tmp1, tmp2 = first.next, second.next
+        first.next = second
+        second.next = tmp1
+        first = tmp1; second = tmp2`
+    },
+  ]
+},
+{
+  id:12, name:"Union Find", color:"var(--c12)",
+  tags:["connected components","merge sets","path compression","union by rank"],
+  problems:[
+    {
+      lc:547, name:"Number of Provinces", diff:"m",
+      idea:"Union-Find on cities. For each connected pair in matrix, union. Count distinct roots.",
+      tc:"O(n²·α(n))", sc:"O(n)",
+      pattern:"Union-Find on adjacency matrix",
+      code:`def findCircleNum(isConnected: list) -> int:
+    n = len(isConnected)
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]  # path compression
+            x = parent[x]
+        return x
+    def union(a, b):
+        parent[find(a)] = find(b)
+    for i in range(n):
+        for j in range(i+1, n):
+            if isConnected[i][j]:
+                union(i, j)
+    return sum(1 for i in range(n) if find(i) == i)`
+    },
+    {
+      lc:684, name:"Redundant Connection", diff:"m",
+      idea:"Process edges one by one. If both endpoints already connected (same root) → redundant edge.",
+      tc:"O(n·α(n))", sc:"O(n)",
+      pattern:"Union-Find: detect cycle",
+      code:`def findRedundantConnection(edges: list) -> list:
+    parent = list(range(len(edges) + 1))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra == rb: return False
+        parent[ra] = rb
+        return True
+    for u, v in edges:
+        if not union(u, v):
+            return [u, v]`
+    },
+    {
+      lc:721, name:"Accounts Merge", diff:"m",
+      idea:"Union emails by account. Use a dict to map email→owner name. Collect groups by root.",
+      tc:"O(n·k·α(n))", sc:"O(n·k)",
+      pattern:"Union-Find on strings via dict",
+      code:`from collections import defaultdict
+def accountsMerge(accounts: list) -> list:
+    parent = {}
+    def find(x):
+        if x not in parent: parent[x] = x
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        parent[find(a)] = find(b)
+    email_to_name = {}
+    for acc in accounts:
+        name = acc[0]
+        for email in acc[1:]:
+            email_to_name[email] = name
+            union(email, acc[1])  # union all to first email
+    groups = defaultdict(list)
+    for email in email_to_name:
+        groups[find(email)].append(email)
+    return [[email_to_name[root]] + sorted(emails)
+            for root, emails in groups.items()]`
+    },
+    {
+      lc:947, name:"Most Stones Removed with Same Row or Column", diff:"m",
+      idea:"Union stones sharing row/col. Each connected component can be reduced to 1 stone. Answer = n - components.",
+      tc:"O(n·α(n))", sc:"O(n)",
+      pattern:"Union-Find on row/col IDs",
+      code:`def removeStones(stones: list) -> int:
+    parent = {}
+    def find(x):
+        if x not in parent: parent[x] = x
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        parent[find(a)] = find(b)
+    for r, c in stones:
+        union(r, ~c)   # use ~c to separate row/col namespace
+    roots = {find(r) for r, c in stones}
+    return len(stones) - len(roots)`
+    },
+    {
+      lc:990, name:"Satisfiability of Equality Equations", diff:"m",
+      idea:"Process == equations first (union). Then check != equations: if both sides same root → conflict.",
+      tc:"O(n·α(26))", sc:"O(26)",
+      pattern:"Two-pass Union-Find",
+      code:`def equationsPossible(equations: list) -> bool:
+    parent = list(range(26))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        parent[find(a)] = find(b)
+    for eq in equations:
+        if eq[1] == '=':
+            union(ord(eq[0])-97, ord(eq[3])-97)
+    for eq in equations:
+        if eq[1] == '!':
+            if find(ord(eq[0])-97) == find(ord(eq[3])-97):
+                return False
+    return True`
+    },
+    {
+      lc:1319, name:"Number of Operations to Make Network Connected", diff:"m",
+      idea:"Need at least n-1 edges for n computers. Count components C and extra cables. Answer = C-1 if extras ≥ C-1.",
+      tc:"O(n·α(n))", sc:"O(n)",
+      pattern:"Union-Find + count components",
+      code:`def makeConnected(n: int, connections: list) -> int:
+    if len(connections) < n - 1: return -1
+    parent = list(range(n))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        parent[find(a)] = find(b)
+    for u, v in connections:
+        union(u, v)
+    components = sum(1 for i in range(n) if find(i) == i)
+    return components - 1`
+    },
+  ]
+},
+{
+  id:13, name:"Topological Sort", color:"var(--c13)",
+  tags:["dependency order","DAG","in-degree","Kahn's algorithm"],
+  problems:[
+    {
+      lc:207, name:"Course Schedule", diff:"m",
+      idea:"Build graph, compute in-degrees. BFS (Kahn's): process 0-in-degree nodes. If processed count < n → cycle.",
+      tc:"O(V+E)", sc:"O(V+E)",
+      pattern:"Kahn's BFS topological sort",
+      code:`from collections import deque
+def canFinish(numCourses: int, prerequisites: list) -> bool:
+    graph = [[] for _ in range(numCourses)]
+    indegree = [0] * numCourses
+    for a, b in prerequisites:
+        graph[b].append(a)
+        indegree[a] += 1
+    queue = deque(i for i in range(numCourses) if indegree[i] == 0)
+    count = 0
+    while queue:
+        node = queue.popleft()
+        count += 1
+        for nei in graph[node]:
+            indegree[nei] -= 1
+            if indegree[nei] == 0:
+                queue.append(nei)
+    return count == numCourses`
+    },
+    {
+      lc:210, name:"Course Schedule II", diff:"m",
+      idea:"Same as 207 but record the order in which nodes are processed.",
+      tc:"O(V+E)", sc:"O(V+E)",
+      pattern:"Kahn's + record order",
+      code:`from collections import deque
+def findOrder(numCourses: int, prerequisites: list) -> list:
+    graph = [[] for _ in range(numCourses)]
+    indegree = [0] * numCourses
+    for a, b in prerequisites:
+        graph[b].append(a)
+        indegree[a] += 1
+    queue = deque(i for i in range(numCourses) if indegree[i] == 0)
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for nei in graph[node]:
+            indegree[nei] -= 1
+            if indegree[nei] == 0:
+                queue.append(nei)
+    return order if len(order) == numCourses else []`
+    },
+    {
+      lc:310, name:"Minimum Height Trees", diff:"m",
+      idea:"Topological sort from leaves inward. Repeatedly prune leaf nodes until 1 or 2 nodes remain → roots.",
+      tc:"O(n)", sc:"O(n)",
+      pattern:"Leaf trimming (reverse topo sort)",
+      code:`from collections import deque
+def findMinHeightTrees(n: int, edges: list) -> list:
+    if n == 1: return [0]
+    adj = [set() for _ in range(n)]
+    for u, v in edges:
+        adj[u].add(v); adj[v].add(u)
+    leaves = deque(i for i in range(n) if len(adj[i]) == 1)
+    remaining = n
+    while remaining > 2:
+        remaining -= len(leaves)
+        new_leaves = deque()
+        for leaf in leaves:
+            nei = adj[leaf].pop()
+            adj[nei].remove(leaf)
+            if len(adj[nei]) == 1:
+                new_leaves.append(nei)
+        leaves = new_leaves
+    return list(leaves)`
+    },
+    {
+      lc:802, name:"Find Eventual Safe States", diff:"m",
+      idea:"A node is safe if it's not in a cycle. DFS with 3 states: unvisited, visiting, safe. Or reverse edges + topo.",
+      tc:"O(V+E)", sc:"O(V+E)",
+      pattern:"DFS cycle detection with 3 states",
+      code:`def eventualSafeNodes(graph: list) -> list:
+    n = len(graph)
+    state = [0] * n  # 0=unvisited, 1=visiting, 2=safe
+    def dfs(node):
+        if state[node] == 1: return False  # cycle
+        if state[node] == 2: return True   # already safe
+        state[node] = 1
+        for nei in graph[node]:
+            if not dfs(nei): return False
+        state[node] = 2
+        return True
+    return [i for i in range(n) if dfs(i)]`
+    },
+    {
+      lc:1136, name:"Parallel Courses", diff:"m",
+      idea:"Kahn's BFS. Each BFS level = 1 semester. Count levels to process all courses.",
+      tc:"O(V+E)", sc:"O(V+E)",
+      pattern:"Kahn's BFS, count levels",
+      code:`from collections import deque
+def minimumSemesters(n: int, relations: list) -> int:
+    graph = [[] for _ in range(n+1)]
+    indegree = [0] * (n+1)
+    for prev, nxt in relations:
+        graph[prev].append(nxt)
+        indegree[nxt] += 1
+    queue = deque(i for i in range(1, n+1) if indegree[i] == 0)
+    semesters = 0
+    count = 0
+    while queue:
+        semesters += 1
+        for _ in range(len(queue)):
+            node = queue.popleft()
+            count += 1
+            for nei in graph[node]:
+                indegree[nei] -= 1
+                if indegree[nei] == 0:
+                    queue.append(nei)
+    return semesters if count == n else -1`
+    },
+    {
+      lc:1203, name:"Sort Items by Groups Respecting Dependencies", diff:"h",
+      idea:"Two-level topological sort: sort items within groups, then sort groups. Handle ungrouped items.",
+      tc:"O(V+E)", sc:"O(V+E)",
+      pattern:"Two-level Kahn's sort",
+      code:`from collections import defaultdict, deque
+def sortItems(n, m, group, beforeItems):
+    # assign unique groups to ungrouped items
+    for i in range(n):
+        if group[i] == -1:
+            group[i] = m
+            m += 1
+    # Build item and group graphs
+    item_graph = defaultdict(list); item_indeg = [0]*n
+    grp_graph  = defaultdict(list); grp_indeg  = [0]*m
+    for i in range(n):
+        for j in beforeItems[i]:
+            item_graph[j].append(i); item_indeg[i] += 1
+            if group[i] != group[j]:
+                grp_graph[group[j]].append(group[i])
+                grp_indeg[group[i]] += 1
+    def topo(nodes, graph, indeg):
+        q = deque(x for x in nodes if indeg[x] == 0)
+        order = []
+        while q:
+            x = q.popleft(); order.append(x)
+            for y in graph[x]:
+                indeg[y] -= 1
+                if indeg[y] == 0: q.append(y)
+        return order
+    item_order = topo(range(n), item_graph, item_indeg)
+    grp_order  = topo(range(m), grp_graph,  grp_indeg)
+    if len(item_order)!=n or len(grp_order)!=m: return []
+    grp_to_items = defaultdict(list)
+    for i in item_order: grp_to_items[group[i]].append(i)
+    return [i for g in grp_order for i in grp_to_items[g]]`
+    },
+  ]
+},
+{
+  id:14, name:"Trie", color:"var(--c14)",
+  tags:["prefix","startsWith","autocomplete","dictionary"],
+  problems:[
+    {
+      lc:208, name:"Implement Trie (Prefix Tree)", diff:"m",
+      idea:"Each TrieNode has children dict and is_end flag. Insert/search/startsWith traverse/create nodes.",
+      tc:"O(m) per op", sc:"O(total chars)",
+      pattern:"Classic Trie node with dict children",
+      code:`class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_end = False
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            if ch not in node.children:
+                node.children[ch] = TrieNode()
+            node = node.children[ch]
+        node.is_end = True
+
+    def search(self, word: str) -> bool:
+        node = self.root
+        for ch in word:
+            if ch not in node.children: return False
+            node = node.children[ch]
+        return node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        node = self.root
+        for ch in prefix:
+            if ch not in node.children: return False
+            node = node.children[ch]
+        return True`
+    },
+    {
+      lc:211, name:"Design Add and Search Words Data Structure", diff:"m",
+      idea:"Trie + DFS for '.' wildcard. When '.', try all children recursively.",
+      tc:"O(m) insert, O(26^m) search worst", sc:"O(total)",
+      pattern:"Trie + recursive wildcard matching",
+      code:`class WordDictionary:
+    def __init__(self):
+        self.root = {}
+
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node['#'] = True  # end marker
+
+    def search(self, word: str) -> bool:
+        def dfs(node, i):
+            if i == len(word):
+                return '#' in node
+            ch = word[i]
+            if ch == '.':
+                return any(dfs(node[c], i+1)
+                           for c in node if c != '#')
+            if ch not in node: return False
+            return dfs(node[ch], i+1)
+        return dfs(self.root, 0)`
+    },
+    {
+      lc:212, name:"Word Search II", diff:"h",
+      idea:"Build Trie of words. DFS on grid; follow Trie path. When word end found, record it. Prune Trie branches.",
+      tc:"O(m·n·4·3^(L-1))", sc:"O(total word chars)",
+      pattern:"Trie-guided DFS on grid",
+      code:`def findWords(board: list, words: list) -> list:
+    # Build Trie
+    trie = {}
+    for word in words:
+        node = trie
+        for ch in word:
+            node = node.setdefault(ch, {})
+        node['$'] = word   # store word at end
+
+    rows, cols = len(board), len(board[0])
+    result = []
+    def dfs(node, r, c):
+        ch = board[r][c]
+        if ch not in node: return
+        nxt = node[ch]
+        if '$' in nxt:
+            result.append(nxt.pop('$'))  # found
+        board[r][c] = '#'  # mark
+        for dr, dc in [(0,1),(0,-1),(1,0),(-1,0)]:
+            nr, nc = r+dr, c+dc
+            if 0<=nr<rows and 0<=nc<cols and board[nr][nc]!='#':
+                dfs(nxt, nr, nc)
+        board[r][c] = ch   # unmark
+        if not nxt: del node[ch]  # prune
+    for r in range(rows):
+        for c in range(cols):
+            dfs(trie, r, c)
+    return result`
+    },
+    {
+      lc:648, name:"Replace Words", diff:"m",
+      idea:"Build Trie of roots. For each word in sentence, find shortest prefix in Trie; replace word with it.",
+      tc:"O(total chars)", sc:"O(total chars)",
+      pattern:"Trie prefix lookup",
+      code:`def replaceWords(dictionary: list, sentence: str) -> str:
+    trie = {}
+    for root in dictionary:
+        node = trie
+        for ch in root:
+            node = node.setdefault(ch, {})
+        node['#'] = root  # store root at end
+
+    def replace(word):
+        node = trie
+        for ch in word:
+            if ch not in node: break
+            node = node[ch]
+            if '#' in node:
+                return node['#']  # shortest root found
+        return word
+
+    return ' '.join(replace(w) for w in sentence.split())`
+    },
+    {
+      lc:677, name:"Map Sum Pairs", diff:"m",
+      idea:"Trie where each node stores the sum of values of all keys passing through it. Insert updates all prefix nodes.",
+      tc:"O(m) per op", sc:"O(total chars)",
+      pattern:"Trie with aggregate values",
+      code:`class MapSum:
+    def __init__(self):
+        self.trie = {}
+        self.map = {}  # key -> val for updates
+
+    def insert(self, key: str, val: int) -> None:
+        delta = val - self.map.get(key, 0)
+        self.map[key] = val
+        node = self.trie
+        for ch in key:
+            if ch not in node:
+                node[ch] = {'_sum': 0}
+            node = node[ch]
+            node['_sum'] += delta
+        node['_end'] = True
+
+    def sum(self, prefix: str) -> int:
+        node = self.trie
+        for ch in prefix:
+            if ch not in node: return 0
+            node = node[ch]
+        return node.get('_sum', 0)`
+    },
+    {
+      lc:1268, name:"Search Suggestions System", diff:"m",
+      idea:"Sort products. For each prefix of searchWord, binary search for start and take up to 3 results.",
+      tc:"O(n log n + m log n)", sc:"O(1)",
+      pattern:"Binary search on sorted list (or Trie)",
+      code:`import bisect
+def suggestedProducts(products: list, searchWord: str) -> list:
+    products.sort()
+    res = []
+    prefix = ""
+    for ch in searchWord:
+        prefix += ch
+        i = bisect.bisect_left(products, prefix)
+        # collect up to 3 products with this prefix
+        suggestions = []
+        for j in range(i, min(i+3, len(products))):
+            if products[j].startswith(prefix):
+                suggestions.append(products[j])
+            else:
+                break
+        res.append(suggestions)
+    return res`
+    },
+  ]
+},
+{
+  id:15, name:"Greedy", color:"var(--c15)",
+  tags:["best local choice","maximize/minimize","jump","intervals"],
+  problems:[
+    {
+      lc:55, name:"Jump Game", diff:"m",
+      idea:"Track max reachable index. If current index > max_reach → stuck. Update max_reach greedily.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Max-reach greedy scan",
+      code:`def canJump(nums: list) -> bool:
+    max_reach = 0
+    for i, jump in enumerate(nums):
+        if i > max_reach: return False
+        max_reach = max(max_reach, i + jump)
+    return True`
+    },
+    {
+      lc:45, name:"Jump Game II", diff:"m",
+      idea:"Greedy BFS-like: track current level end and farthest reachable. When reaching level end, increment jumps.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Implicit BFS level greedy",
+      code:`def jump(nums: list) -> int:
+    jumps = cur_end = farthest = 0
+    for i in range(len(nums) - 1):
+        farthest = max(farthest, i + nums[i])
+        if i == cur_end:
+            jumps += 1
+            cur_end = farthest
+    return jumps`
+    },
+    {
+      lc:134, name:"Gas Station", diff:"m",
+      idea:"If total gas >= total cost, solution exists. Track running deficit; whenever tank < 0, reset start to next station.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Greedy start reset on deficit",
+      code:`def canCompleteCircuit(gas: list, cost: list) -> int:
+    total = tank = start = 0
+    for i in range(len(gas)):
+        diff = gas[i] - cost[i]
+        tank += diff
+        total += diff
+        if tank < 0:
+            start = i + 1
+            tank = 0
+    return start if total >= 0 else -1`
+    },
+    {
+      lc:406, name:"Queue Reconstruction by Height", diff:"m",
+      idea:"Sort by height desc, k asc. Insert each person at index k (taller people already placed).",
+      tc:"O(n²)", sc:"O(n)",
+      pattern:"Sort + insert at index",
+      code:`def reconstructQueue(people: list) -> list:
+    # Sort: taller first, same height by k ascending
+    people.sort(key=lambda x: (-x[0], x[1]))
+    result = []
+    for person in people:
+        result.insert(person[1], person)
+    return result`
+    },
+    {
+      lc:763, name:"Partition Labels", diff:"m",
+      idea:"For each char, track last occurrence. Greedily extend current partition's end. When i == end, new partition.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Last occurrence + greedy partition",
+      code:`def partitionLabels(s: str) -> list:
+    last = {ch: i for i, ch in enumerate(s)}
+    res = []
+    start = end = 0
+    for i, ch in enumerate(s):
+        end = max(end, last[ch])
+        if i == end:
+            res.append(end - start + 1)
+            start = i + 1
+    return res`
+    },
+    {
+      lc:1029, name:"Two City Scheduling", diff:"m",
+      idea:"Initially send all to city A. Sort by (cost_B - cost_A). Send cheapest n people to B.",
+      tc:"O(n log n)", sc:"O(1)",
+      pattern:"Sort by cost difference, greedy select",
+      code:`def twoCitySchedCost(costs: list) -> int:
+    # Sort by savings of going to B vs A
+    costs.sort(key=lambda x: x[1] - x[0])
+    n = len(costs) // 2
+    # First n go to B, rest go to A
+    return (sum(c[1] for c in costs[:n]) +
+            sum(c[0] for c in costs[n:]))`
+    },
+  ]
+},
+{
+  id:16, name:"Dynamic Programming", color:"var(--c16)",
+  tags:["overlapping subproblems","state transition","memoization","bottom-up"],
+  problems:[
+    {
+      lc:70, name:"Climbing Stairs", diff:"e",
+      idea:"dp[i] = dp[i-1] + dp[i-2]. Same as Fibonacci. Only need last 2 values.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Classic 1D DP / Fibonacci",
+      code:`def climbStairs(n: int) -> int:
+    if n <= 2: return n
+    a, b = 1, 2
+    for _ in range(3, n+1):
+        a, b = b, a + b
+    return b`
+    },
+    {
+      lc:198, name:"House Robber", diff:"m",
+      idea:"dp[i] = max(dp[i-1], dp[i-2] + nums[i]). Can't rob adjacent houses. Space optimize to 2 vars.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"1D DP with skip constraint",
+      code:`def rob(nums: list) -> int:
+    prev2 = prev1 = 0
+    for num in nums:
+        prev2, prev1 = prev1, max(prev1, prev2 + num)
+    return prev1`
+    },
+    {
+      lc:213, name:"House Robber II", diff:"m",
+      idea:"Circular: rob houses [0..n-2] OR [1..n-1]. Take max of both linear runs.",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"Circular = two linear runs",
+      code:`def rob(nums: list) -> int:
+    def rob_linear(arr):
+        prev2 = prev1 = 0
+        for num in arr:
+            prev2, prev1 = prev1, max(prev1, prev2 + num)
+        return prev1
+    if len(nums) == 1: return nums[0]
+    return max(rob_linear(nums[:-1]),
+               rob_linear(nums[1:]))`
+    },
+    {
+      lc:300, name:"Longest Increasing Subsequence", diff:"m",
+      idea:"dp[i] = max LIS ending at i. For each i, check all j < i where nums[j] < nums[i]. Or binary search O(n log n).",
+      tc:"O(n log n)", sc:"O(n)",
+      pattern:"Binary search patience sorting",
+      code:`import bisect
+def lengthOfLIS(nums: list) -> int:
+    tails = []  # tails[i] = smallest tail of all IS length i+1
+    for num in nums:
+        i = bisect.bisect_left(tails, num)
+        if i == len(tails):
+            tails.append(num)
+        else:
+            tails[i] = num
+    return len(tails)`
+    },
+    {
+      lc:322, name:"Coin Change", diff:"m",
+      idea:"dp[amount] = min coins. For each coin, dp[a] = min(dp[a], dp[a-coin]+1). Init dp[0]=0, rest=inf.",
+      tc:"O(amount × coins)", sc:"O(amount)",
+      pattern:"Unbounded knapsack DP",
+      code:`def coinChange(coins: list, amount: int) -> int:
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            dp[a] = min(dp[a], dp[a - coin] + 1)
+    return dp[amount] if dp[amount] != float('inf') else -1`
+    },
+    {
+      lc:746, name:"Min Cost Climbing Stairs", diff:"e",
+      idea:"dp[i] = min cost to reach step i. dp[i] = cost[i] + min(dp[i-1], dp[i-2]). Answer = min(dp[-1], dp[-2]).",
+      tc:"O(n)", sc:"O(1)",
+      pattern:"1D DP minimum cost staircase",
+      code:`def minCostClimbingStairs(cost: list) -> int:
+    n = len(cost)
+    a, b = cost[0], cost[1]
+    for i in range(2, n):
+        a, b = b, cost[i] + min(a, b)
+    return min(a, b)`
+    },
+  ]
+},
+];
+
+// ============================================================
+// DIFFICULTY MAP
+// ============================================================
+const diffMap = {e:"Easy",m:"Medium",h:"Hard"};
+const diffClass = {e:"diff-e",m:"diff-m",h:"diff-h"};
+
+// ============================================================
+// RENDER GRID
+// ============================================================
+function renderGrid() {
+  const grid = document.getElementById('mainGrid');
+  PATTERNS.forEach(pat => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.innerHTML = `
+      <div class="color-bar" style="background:${pat.color}"></div>
+      <div class="cat-header">
+        <div class="cat-num">#${String(pat.id).padStart(2,'0')}</div>
+        <div>
+          <div class="cat-title">${pat.name}</div>
+          <div class="cat-subtitle">${pat.tags.join(' · ')}</div>
+        </div>
+      </div>
+      <div class="prob-list">
+        ${pat.problems.map((p,pi) => `
+          <div class="prob-item" onclick="openModal(${pat.id-1}, ${pi})">
+            <span class="prob-num">${p.lc}</span>
+            <span class="prob-name">${p.name}</span>
+            <span class="diff-badge ${diffClass[p.diff]}">${diffMap[p.diff]}</span>
+            <span class="prob-arrow">→</span>
+          </div>`).join('')}
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+let curPatIdx = 0, curProbIdx = 0;
+
+function openModal(patIdx, probIdx) {
+  curPatIdx = patIdx;
+  curProbIdx = probIdx;
+  renderModal();
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeIfOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function navigate(dir) {
+  const pat = PATTERNS[curPatIdx];
+  let newProbIdx = curProbIdx + dir;
+  let newPatIdx  = curPatIdx;
+  if (newProbIdx < 0) {
+    newPatIdx = (curPatIdx - 1 + PATTERNS.length) % PATTERNS.length;
+    newProbIdx = PATTERNS[newPatIdx].problems.length - 1;
+  } else if (newProbIdx >= pat.problems.length) {
+    newPatIdx = (curPatIdx + 1) % PATTERNS.length;
+    newProbIdx = 0;
+  }
+  curPatIdx  = newPatIdx;
+  curProbIdx = newProbIdx;
+  renderModal();
+}
+
+function renderModal() {
+  const pat  = PATTERNS[curPatIdx];
+  const prob = pat.problems[curProbIdx];
+
+  document.getElementById('mTitle').textContent = `#${prob.lc} — ${prob.name}`;
+  document.getElementById('mMeta').textContent = `${pat.name} · ${diffMap[prob.diff]} · ${prob.pattern}`;
+
+  // Tabs
+  const tabs = ['Solution','Idea & Approach','Complexity'];
+  document.getElementById('mTabs').innerHTML = tabs.map((t,i) =>
+    `<button class="tab-btn${i===0?' active':''}" onclick="switchTab(${i})">${t}</button>`
+  ).join('');
+
+  // Body
+  document.getElementById('mBody').innerHTML = `
+    <div class="tab-content active" id="tab0">
+      <div class="pre-wrap">
+        <pre id="codeBlock">${escapeHtml(prob.code)}</pre>
+        <button class="copy-btn" onclick="copyCode()">Copy</button>
+      </div>
+    </div>
+    <div class="tab-content" id="tab1">
+      <div class="idea-section">
+        <div class="idea-label">Core Idea</div>
+        <div class="idea-text">${prob.idea}</div>
+      </div>
+      <div class="idea-section">
+        <div class="idea-label">Pattern</div>
+        <div class="idea-text">${prob.pattern}</div>
+      </div>
+      <div class="idea-section">
+        <div class="idea-label">Tags</div>
+        <div class="tag-row">
+          ${pat.tags.map(t=>`<span class="tag accent">${t}</span>`).join('')}
+          <span class="tag diff-badge ${diffClass[prob.diff]}">${diffMap[prob.diff]}</span>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab2">
+      <div class="complex-grid">
+        <div class="complex-box">
+          <label>Time Complexity</label>
+          <span>${prob.tc}</span>
+        </div>
+        <div class="complex-box">
+          <label>Space Complexity</label>
+          <span>${prob.sc}</span>
+        </div>
+      </div>
+      <div class="idea-section" style="margin-top:1rem">
+        <div class="idea-label">Pattern</div>
+        <div class="idea-text">${prob.pattern}</div>
+      </div>
+      <div class="idea-section">
+        <div class="idea-label">Approach</div>
+        <div class="idea-text">${prob.idea}</div>
+      </div>
+    </div>`;
+
+  // Nav
+  const globalIdx = PATTERNS.slice(0,curPatIdx).reduce((s,p)=>s+p.problems.length,0) + curProbIdx + 1;
+  document.getElementById('navInfo').textContent = `${globalIdx} / 96`;
+  document.getElementById('prevBtn').disabled = (curPatIdx===0 && curProbIdx===0);
+  document.getElementById('nextBtn').disabled = (curPatIdx===PATTERNS.length-1 && curProbIdx===PATTERNS[PATTERNS.length-1].problems.length-1);
+}
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab-content').forEach((c,i)=>c.classList.toggle('active',i===idx));
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyCode() {
+  const code = document.getElementById('codeBlock').textContent;
+  navigator.clipboard.writeText(code).then(()=>{
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(()=>btn.textContent='Copy',1500);
+  });
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (document.getElementById('modalOverlay').classList.contains('open')) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') navigate(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   navigate(-1);
+  }
+});
+
+renderGrid();
+</script>
+</body>
+</html>
