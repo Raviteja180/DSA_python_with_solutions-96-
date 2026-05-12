@@ -303,6 +303,7 @@ const PATTERNS = [
       idea:"Use a sliding window with a set/dict tracking characters. Expand right; when duplicate found, shrink from left until duplicate removed.",
       tc:"O(n)", sc:"O(min(n,charset))",
       pattern:"Variable-size window, shrink on violation",
+      //test
       code:`def lengthOfLongestSubstring(self, s: str) -> int:
         l,r,n = 0,0,len(s)
         mp = {}
