@@ -346,20 +346,20 @@ def minWindow(s: str, t: str) -> str:
       idea:"Slide window. Track max frequency char in window. If window_size - max_freq > k, shrink left.",
       tc:"O(n)", sc:"O(1)",
       pattern:"At-most-k replacement window",
-      code:`def characterReplacement(s: str, k: int) -> int:
-    count = {}
-    max_freq = 0
-    left = 0
-    best = 0
-    for right, ch in enumerate(s):
-        count[ch] = count.get(ch, 0) + 1
-        max_freq = max(max_freq, count[ch])
-        # window invalid: need more than k replacements
-        while (right - left + 1) - max_freq > k:
-            count[s[left]] -= 1
-            left += 1
-        best = max(best, right - left + 1)
-    return best`
+      code:`def characterReplacement(self, s: str, k: int) -> int:
+        mp = {}
+        l,r,n = 0,0,len(s)
+        countOfCh = 0
+        maxLen = 0
+        while r<n:
+            mp[s[r]] = mp.get(s[r],0)+1
+            countOfCh = max(countOfCh,mp.get(s[r]))
+            while (r-l+1 - countOfCh) > k:
+                mp[s[l]] = mp.get(s[l])-1
+                l+=1
+            maxLen = max(maxLen,r-l+1)
+            r+=1
+        return maxLen;`
     },
     {
       lc:567, name:"Permutation in String", diff:"m",
